@@ -2,8 +2,8 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .database import engine
-from .api import router as api_router
+from .db import database
+from .api import api_router
 
 app = FastAPI(
     title="SupplyShield AI API",
@@ -21,16 +21,14 @@ app.add_middleware(
 )
 
 # Include API router
-app.include_router(api_router)
+app.include_router(api_router, prefix="/api")
 
 
 @app.on_event("startup")
 async def startup():
-    # Database tables are created on init
-    pass
+    await database.connect()
 
 
 @app.on_event("shutdown")
 async def shutdown():
-    # Cleanup if needed
-    pass
+    await database.disconnect()
